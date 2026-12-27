@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>NEON PORTAL</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#03000d;color:white;
+ font-family:Arial,sans-serif;overflow:hidden;
+}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.ui{
+ position:fixed;inset:0;display:flex;
+ flex-direction:column;align-items:center;
+ justify-content:space-between;padding:65px 20px 35px;
+ pointer-events:none;text-align:center;
+}
+h1{
+ font-size:30px;letter-spacing:9px;
+ text-shadow:0 0 15px #00eaff,0 0 35px #a000ff;
+}
+p{color:#aaa;font-size:13px;letter-spacing:3px}
+button{
+ pointer-events:auto;border:1px solid #00eaff;
+ background:#08051c;color:white;
+ border-radius:30px;padding:15px 28px;
+ font-size:14px;letter-spacing:2px;
+ box-shadow:0 0 20px #00bfff66;
+}
+button:active{background:#24204c}
+#message{color:#00eaff;min-height:20px}
+</style>
+</head>
+<body>
+<canvas id="space"></canvas>
+<div class="ui">
+ <div>
+  <h1>NEON PORTAL</h1>
+  <p>ANOTHER DIMENSION</p>
+ </div>
+ <div>
+  <p id="message">КОСНИСЬ ПОРТАЛА</p>
+  <button id="enter">АКТИВИРОВАТЬ</button>
+ </div>
+</div>
+<script>
+const c=document.getElementById('space');
+const ctx=c.getContext('2d');
+let w,h,particles=[],power=0,active=false;
+function resize(){
+ w=c.width=innerWidth*devicePixelRatio;
+ h=c.height=innerHeight*devicePixelRatio;
+}
+resize();addEventListener('resize',resize);
+for(let i=0;i<130;i++){
+ particles.push({
+  x:Math.random(),y:Math.random(),
+  s:Math.random()*2+0.5,
+  v:Math.random()*0.0015+0.0003
+ });
+}
+function draw(t){
+ ctx.clearRect(0,0,w,h);
+ let cx=w/2,cy=h/2;
+ particles.forEach(p=>{
+  p.y-=p.v;
+  if(p.y<0)p.y=1;
+  ctx.fillStyle=`rgba(0,220,255,${0.3+Math.sin(t*.002+p.x*10)*.4})`;
+  ctx.beginPath();
+  ctx.arc(p.x*w,p.y*h,p.s*devicePixelRatio,0,Math.PI*2);
+  ctx.fill();
+ });
+ let radius=Math.min(w,h)*(.19+Math.sin(t*.002)*.012+power*.0002);
+ for(let i=0;i<7;i++){
+  ctx.beginPath();
+  ctx.ellipse(cx,cy,radius+i*12*devicePixelRatio,
+   radius*(1.4+i*.06),t*.00025+i*.3,0,Math.PI*2);
+  ctx.strokeStyle=`hsla(${180+i*28},100%,65%,${.7-i*.075})`;
+  ctx.lineWidth=2*devicePixelRatio;
+  ctx.shadowBlur=22*devicePixelRatio;
+  ctx.shadowColor='#00cfff';
+  ctx.stroke();
+ }
+ ctx.shadowBlur=0;
+ let g=ctx.createRadialGradient(cx,cy,0,cx,cy,radius);
+ g.addColorStop(0,'#a000ff55');
+ g.addColorStop(.6,'#001c4555');
+ g.addColorStop(1,'transparent');
+ ctx.fillStyle=g;
+ ctx.fillRect(cx-radius*2,cy-radius*2,radius*4,radius*4);
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+function sound(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ const a=new AC();
+ [220,330,440,660].forEach((f,i)=>{
+  let o=a.createOscillator(),v=a.createGain();
+  o.frequency.value=f;
+  o.type='sine';
+  v.gain.setValueAtTime(.0001,a.currentTime+i*.12);
+  v.gain.exponentialRampToValueAtTime(.07,a.currentTime+i*.12+.04);
+  v.gain.exponentialRampToValueAtTime(.0001,a.currentTime+i*.12+.6);
+  o.connect(v);v.connect(a.destination);
+  o.start(a.currentTime+i*.12);
+  o.stop(a.currentTime+i*.12+.7);
+ });
+}
+document.getElementById('enter').onclick=()=>{
+ active=true;power+=1;
+ sound();
+ document.getElementById('message').textContent=
+  'ПОРТАЛ АКТИВИРОВАН ✨';
+ document.getElementById('enter').textContent='ЕЩЁ РАЗ';
+};
+c.addEventListener('pointerdown',()=>{
+ power+=1;
+ document.getElementById('message').textContent='ЭНЕРГИЯ РАСТЁТ ✨';
+});
+</script>
+</body>
+</html>
